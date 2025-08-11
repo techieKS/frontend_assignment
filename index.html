@@ -1,0 +1,370 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Shop Onboarding Wizard</title>
+
+  <!-- Bootstrap 4.6 + jQuery (design requirement) -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/4.6.2/css/bootstrap.min.css"/>
+  <script src="https://code.jquery.com/jquery-3.6.4.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/4.6.2/js/bootstrap.bundle.min.js"></script>
+
+  <style>
+    /* Basic page/type scale */
+    :root{
+      --primary-orange: #ff7a00;
+      --primary-turquoise: #20c3b1;
+      --primary-blue: #2b7cff;
+      --muted: #f3f5f6;
+      --card-border: #e3e7ea;
+      --text-strong: #111;
+      --accent: var(--primary-orange);
+    }
+    body{font-family: "Inter", "Helvetica Neue", Arial, sans-serif; color:#222; background:#fff; padding:30px;}
+    .page-wrap{max-width:1200px;margin:0 auto;}
+    h1.display{font-weight:600; margin-bottom:18px;}
+    .wizard-card{background:var(--muted); padding:30px; border-radius:6px; border:1px solid var(--card-border);}
+    .step-title{font-size:1.25rem; font-weight:600; margin-bottom:18px;}
+    /* Theme cards */
+    .theme-grid{display:flex;gap:20px;flex-wrap:wrap;}
+    .theme-card{background:#fff;border:1px solid var(--card-border); border-radius:8px; width:100%; max-width:320px; overflow:hidden; box-shadow:none;}
+    .theme-thumb{height:150px; background-size:cover; background-position:center;}
+    .theme-body{padding:16px;}
+    .theme-footer{padding:12px 16px; display:flex; justify-content:space-between; align-items:center;}
+    .apply-btn{border-radius:6px; padding:.45rem .8rem; border:1px solid #d0d6da; background:transparent; cursor:pointer;}
+    .theme-selected{border:2px solid var(--accent) !important; box-shadow:0 6px 14px rgba(0,0,0,.04);}
+    .apply-btn.selected{background:var(--accent); color:#fff; border-color:var(--accent)}
+    /* Step layout */
+    .two-col{display:flex;gap:30px; align-items:flex-start;}
+    .left-panel{flex:1; background:#fff; border:1px solid var(--card-border); padding:24px; border-radius:6px; max-width:640px;}
+    .right-panel{width:360px; background:#fff; border:1px solid var(--card-border); padding:20px; border-radius:6px; height:640px; overflow:auto;}
+    /* Scrollbar thin style for preview area */
+    .right-panel::-webkit-scrollbar{width:10px;}
+    .right-panel::-webkit-scrollbar-track{background:#f1f1f1;}
+    .right-panel::-webkit-scrollbar-thumb{background:#cfcfcf;border-radius:10px;}
+    /* input styles */
+    .form-label-strong{font-weight:700; margin-bottom:0.4rem;}
+    .muted-note{color:#6b6f73; font-size:.95rem;}
+    .image-uploader{height:90px;border:1px dashed var(--card-border);display:flex;align-items:center;justify-content:center;border-radius:6px;}
+    /* Pricing grid */
+    .pricing-grid .form-group{margin-bottom:.9rem;}
+    .btn-circle{border-radius:6px; padding:.5rem .8rem;}
+    /* mobile responsiveness */
+    @media (max-width:991px){
+      .two-col{flex-direction:column;}
+      .right-panel{width:100%; height:360px;}
+    }
+    /* Little preview card styling */
+    .preview-card{border:1px solid #d2d7da; border-radius:8px; overflow:hidden; background:#fff;}
+    .preview-media{height:220px; background-size:cover; background-position:center;}
+    .preview-body{padding:14px;}
+    .strike{color:#999; text-decoration:line-through; margin-right:.6rem;}
+    /* small helpers */
+    .muted-sm{color:#6b6f73; font-size:.9rem;}
+    .divider{height:1px;background:var(--card-border); margin:18px 0;}
+    .flow-diagram{background:#e6fff6; border-radius:6px; padding:20px; text-align:center;}
+    .box{display:inline-block; min-width:120px; padding:12px 14px; border-radius:6px; margin:8px; font-weight:600;}
+    .box-blue{background:#3b82f6; color:white;}
+    .box-yellow{background:#ffd166; color:#2c2c2c;}
+    .box-light{background:#e9e9ff; color:#111;}
+  </style>
+</head>
+<body>
+  <div class="page-wrap">
+    <h1 class="display">Frontend Assignment — Shop onboarding</h1>
+    <p class="muted-note">Redesign of a multi-step onboarding wizard. Built with HTML5, CSS3, jQuery and Bootstrap.</p>
+
+    <div class="wizard-card mt-4">
+      <!-- Wizard Navigation -->
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <div>
+          <strong class="step-indicator">Step <span id="current-step">1</span> of 3</strong>
+          <div class="text-muted small">Follow the flow to finish onboarding</div>
+        </div>
+        <div>
+          <div class="btn-group btn-group-sm" role="group">
+            <button id="nav-1" class="btn btn-circle btn-outline-secondary active">1</button>
+            <button id="nav-2" class="btn btn-circle btn-outline-secondary">2</button>
+            <button id="nav-3" class="btn btn-circle btn-outline-secondary">3</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Step 1 -->
+      <div id="step-1" class="step-block">
+        <div class="step-title">Apply a theme</div>
+        <p class="muted-sm">Choose a theme for your shop. Recommended theme is pre-selected.</p>
+
+        <div class="theme-grid mt-3">
+          <div class="theme-card" data-theme="bags">
+            <div class="theme-thumb" style="background-image:url('https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=1200&q=80');"></div>
+            <div class="theme-body">
+              <div style="font-weight:700">Bags theme <span class="text-muted" style="font-weight:400;">(recommended)</span></div>
+              <div class="text-muted small">A clean theme for fashion & accessories</div>
+            </div>
+            <div class="theme-footer">
+              <div></div>
+              <button class="apply-btn selected">Selected ✓</button>
+            </div>
+          </div>
+
+          <div class="theme-card" data-theme="flex">
+            <div class="theme-thumb" style="background-image:url('https://images.unsplash.com/photo-1512436991641-6745cdb1723f?w=1200&q=80');"></div>
+            <div class="theme-body">
+              <div style="font-weight:700">Flex theme</div>
+              <div class="text-muted small">Bold layout with strong visuals</div>
+            </div>
+            <div class="theme-footer">
+              <div></div>
+              <button class="apply-btn">Apply</button>
+            </div>
+          </div>
+
+          <div class="theme-card" data-theme="chic">
+            <div class="theme-thumb" style="background-image:url('https://images.unsplash.com/photo-1520975919788-3b94a4f2e01b?w=1200&q=80');"></div>
+            <div class="theme-body">
+              <div style="font-weight:700">Chic theme</div>
+              <div class="text-muted small">Minimal and elegant</div>
+            </div>
+            <div class="theme-footer">
+              <div></div>
+              <button class="apply-btn">Apply</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="d-flex justify-content-end mt-4">
+          <button id="step1-next" class="btn btn-primary">Next</button>
+        </div>
+      </div>
+
+      <!-- Step 2 -->
+      <div id="step-2" class="step-block" style="display:none;">
+        <div class="step-title">Lets add a type, Category and Sub-category</div>
+        <div class="two-col mt-3">
+          <div class="left-panel">
+            <div class="form-group">
+              <label class="form-label-strong">Add a product type</label>
+              <input id="product-type" class="form-control" placeholder="eg - books"/>
+            </div>
+            <div class="form-group">
+              <label class="form-label-strong">Add a category (optional)</label>
+              <input id="category" class="form-control" placeholder="eg - Academic book"/>
+            </div>
+            <div class="form-group">
+              <label class="form-label-strong">Add a sub-category (optional)</label>
+              <input id="sub-category" class="form-control" placeholder="eg - medical book"/>
+            </div>
+
+            <div class="d-flex justify-content-between mt-4">
+              <button id="step2-back" class="btn btn-light">Back</button>
+              <button id="step2-next" class="btn btn-primary">Next</button>
+            </div>
+          </div>
+
+          <div class="right-panel">
+            <div class="flow-diagram">
+              <div style="font-weight:700; margin-bottom:12px;">Product structure</div>
+              <div class="box box-blue">Product type</div>
+              <div><i class="small text-muted">↓</i></div>
+              <div class="box box-yellow">Category</div>
+              <div><i class="small text-muted">↓</i></div>
+              <div class="box box-yellow">Sub-Category</div>
+              <div style="margin-top:8px">→ <span class="box box-light">Product</span></div>
+            </div>
+            <div class="mt-4 muted-sm">This diagram shows how product type, category and subcategory link to a product in your store.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Step 3 -->
+      <div id="step-3" class="step-block" style="display:none;">
+        <div class="step-title">Lets add your first product</div>
+        <div class="muted-sm">Basic details and pricing. The right side shows a live preview. The left side is scrollable if content is long.</div>
+
+        <div class="two-col mt-3">
+          <div class="left-panel">
+            <div class="form-group">
+              <label class="form-label-strong">Product name</label>
+              <input id="prod-name" class="form-control" placeholder="eg - anatomy book"/>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label-strong">Product description</label>
+              <textarea id="prod-desc" class="form-control" rows="4" placeholder="Input text"></textarea>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label-strong">Add image(s)</label>
+              <div class="image-uploader" id="uploader">Drop or click to upload
+                <input id="image-file" type="file" accept="image/*" style="opacity:0; position:absolute; width:100%; height:100%; left:0; top:0; cursor:pointer;">
+              </div>
+            </div>
+
+            <div class="form-group">
+              <div class="custom-control custom-checkbox">
+                <input type="checkbox" class="custom-control-input" id="has-sku" checked>
+                <label class="custom-control-label" for="has-sku">this product has an SKU code</label>
+              </div>
+              <input id="sku" class="form-control mt-2" placeholder="eg - PROD0001">
+            </div>
+
+            <div class="divider"></div>
+
+            <div class="form-title" style="font-weight:700; margin-bottom:8px;">Pricing Details</div>
+            <div class="form-group form-check">
+              <input type="checkbox" class="form-check-input" id="gst-check" checked>
+              <label class="form-check-label muted-sm" for="gst-check">price inclusive of GST</label>
+            </div>
+
+            <div class="row pricing-grid">
+              <div class="col-6 form-group">
+                <label class="muted-sm">Net price</label>
+                <input id="net-price" class="form-control" placeholder="eg - 80">
+              </div>
+              <div class="col-6 form-group">
+                <label class="muted-sm">List price</label>
+                <input id="list-price" class="form-control" placeholder="eg - 100">
+              </div>
+
+              <div class="col-6 form-group">
+                <label class="muted-sm">Discount percentage</label>
+                <input id="disc" class="form-control" placeholder="eg - 40">
+              </div>
+              <div class="col-6 form-group">
+                <label class="muted-sm">GST rate</label>
+                <input id="gst-rate" class="form-control" placeholder="eg - 20">
+              </div>
+
+              <div class="col-6 form-group">
+                <label class="muted-sm">Shipping charges (if any)</label>
+                <input id="ship" class="form-control" placeholder="eg - 40">
+              </div>
+              <div class="col-6 form-group">
+                <label class="muted-sm">Stock level</label>
+                <input id="stock" class="form-control" placeholder="eg - 110">
+              </div>
+            </div>
+
+            <div class="d-flex justify-content-between mt-3">
+              <button id="step3-back" class="btn btn-light">Back</button>
+              <button id="finish" class="btn btn-primary">Finish</button>
+            </div>
+          </div>
+
+          <div class="right-panel" id="preview-panel">
+            <div class="preview-card">
+              <div id="preview-media" class="preview-media" style="background-image:url('https://images.unsplash.com/photo-1519710164239-da123dc03ef4?w=1200&q=80');"></div>
+              <div class="preview-body">
+                <div style="font-weight:800; font-size:1.05rem;" id="preview-title">Product title</div>
+                <div id="preview-desc" style="margin-top:10px; border:1px solid #e5e8ea; padding:10px; border-radius:6px; font-size:.95rem; color:#444;">
+                  Esse minim eiusmod amet et incididunt magna consectetur laborum. Ipsum et cillum do exercitation nostrud nostrud ex.
+                </div>
+                <div style="margin-top:12px; font-size:1rem;">
+                  <span class="strike">RS 100</span>
+                  <span style="font-weight:700; color:var(--accent);" id="preview-price">RS 90</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="mt-4 muted-sm">Preview updates as you type. Scroll inside this panel to see full content.</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="text-right mt-3 text-muted small">Built with Bootstrap 4.6, jQuery. Optimize images for faster PageSpeed scores.</div>
+  </div>
+
+  <script>
+    // Theme selection logic
+    $(function(){
+      var selectedTheme = 'bags';
+      function setAccentFromTheme(name){
+        if(name==='bags') document.documentElement.style.setProperty('--accent', 'var(--primary-turquoise)');
+        if(name==='flex') document.documentElement.style.setProperty('--accent', 'var(--primary-blue)');
+        if(name==='chic') document.documentElement.style.setProperty('--accent', 'var(--primary-orange)');
+      }
+      setAccentFromTheme(selectedTheme);
+
+      $('.theme-card').on('click', function(){
+        $('.theme-card').removeClass('theme-selected');
+        $('.apply-btn').removeClass('selected').text('Apply');
+        $(this).addClass('theme-selected');
+        $(this).find('.apply-btn').addClass('selected').text('Selected ✓');
+        selectedTheme = $(this).data('theme');
+        setAccentFromTheme(selectedTheme);
+      });
+
+      // Step navigation
+      function showStep(n){
+        $('#current-step').text(n);
+        $('.step-block').hide();
+        $('#step-'+n).show();
+        $('#nav-1,#nav-2,#nav-3').removeClass('btn-primary').addClass('btn-outline-secondary');
+        $('#nav-'+n).removeClass('btn-outline-secondary').addClass('btn-primary');
+      }
+      showStep(1);
+      $('#step1-next').on('click', function(){ showStep(2); });
+      $('#step2-back').on('click', function(){ showStep(1); });
+      $('#step2-next').on('click', function(){
+        // basic validation: product type required to move forward (optional per design but enforce a bit)
+        if($('#product-type').val().trim()===''){
+          // allow moving forward anyway (matching design optional)
+        }
+        showStep(3);
+      });
+      $('#step3-back').on('click', function(){ showStep(2); });
+
+      $('#nav-1').on('click', function(){ showStep(1); });
+      $('#nav-2').on('click', function(){ showStep(2); });
+      $('#nav-3').on('click', function(){ showStep(3); });
+
+      // Live preview updating
+      function updatePreview(){
+        var name = $('#prod-name').val().trim() || 'Product title';
+        var desc = $('#prod-desc').val().trim() || 'Short product description will appear here.';
+        var list = $('#list-price').val().trim() || '';
+        var net = $('#net-price').val().trim() || '';
+        var priceValue = net || list || 'RS 90';
+        $('#preview-title').text(name);
+        $('#preview-desc').text(desc);
+        $('#preview-price').text(priceValue ? ('RS ' + priceValue) : 'RS 90');
+      }
+      $('#prod-name, #prod-desc, #net-price, #list-price').on('input', updatePreview);
+      updatePreview();
+
+      // Image upload -> update preview background
+      $('#image-file').on('change', function(e){
+        var f = e.target.files && e.target.files[0];
+        if(!f) return;
+        var reader = new FileReader();
+        reader.onload = function(ev){
+          $('#preview-media').css('background-image','url("'+ev.target.result+'")');
+        };
+        reader.readAsDataURL(f);
+      });
+
+      // allow clicking uploader to open file dialog (already done by full size input)
+      $('#uploader').on('dragover', function(e){ e.preventDefault(); $(this).addClass('drag'); });
+      $('#uploader').on('dragleave', function(e){ e.preventDefault(); $(this).removeClass('drag'); });
+      $('#uploader').on('drop', function(e){
+        e.preventDefault();
+        var files = e.originalEvent.dataTransfer.files;
+        if(files && files[0]){
+          $('#image-file')[0].files = files;
+          $('#image-file').trigger('change');
+        }
+      });
+
+      // Finish button (demo)
+      $('#finish').on('click', function(){
+        // Just show a success message — replace with actual save logic as needed.
+        alert('Onboarding complete — data captured.\n(Implement backend save as required.)');
+      });
+    });
+  </script>
+</body>
+</html>
